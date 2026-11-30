@@ -20,7 +20,6 @@ let audioReady = false;
 function setup() {
   createCanvas(windowWidth, windowHeight);
 
-  // Create sound oscillator
   dropOsc = new p5.Oscillator("sine");
   dropOsc.freq(600);
   dropOsc.amp(0);
@@ -50,12 +49,13 @@ function draw() {
     fill(d.col);
     ellipse(d.x, d.y, 18, 28);
 
-    // IMPACT
+    // IMPACT WITH BOTTOM
     if (d.y >= height - 10) {
 
-      // PLAY SOUND WHEN DROPLET LANDS
+      // SOUND ONLY WHEN DROPLET LANDS
       playDropSound();
 
+      // CREATE VIBRATION CIRCLES
       for (let j = 0; j < 8; j++) {
         ripples.push({
           x: d.x,
@@ -126,7 +126,7 @@ function playDropSound() {
 // CREATE DROPLET
 function createDrop(x, y) {
 
-  // Activate audio after first interaction
+  // Activate audio silently on first interaction
   if (!audioReady) {
     userStartAudio();
     audioReady = true;
