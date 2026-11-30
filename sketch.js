@@ -11,23 +11,17 @@ let palette = [
 ];
 
 let colourIndex = 0;
-
-// SOUND
-let dropOsc;
-let dropEnvelope;
+let dropSound;
+let soundReady = false;
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
 
-  // Create sound oscillator
-  dropOsc = new p5.Oscillator("sine");
-  dropOsc.start();
-  dropOsc.amp(0);
-
-  // Create short sound envelope
-  dropEnvelope = new p5.Envelope();
-  dropEnvelope.setADSR(0.005, 0.08, 0, 0.12);
-  dropEnvelope.setRange(0.2, 0);
+  // Create the sound
+  dropSound = new p5.Oscillator("sine");
+  dropSound.freq(600);
+  dropSound.amp(0);
+  dropSound.start();
 }
 
 function draw() {
@@ -52,8 +46,11 @@ function draw() {
     fill(d.col);
     ellipse(d.x, d.y, 18, 28);
 
-    // IMPACT
+    // IMPACT WITH BOTTOM
     if (d.y >= height - 10) {
+
+      // Play sound when droplet lands
+      playDropSound();
 
       for (let j = 0; j < 8; j++) {
         ripples.push({
@@ -75,6 +72,7 @@ function draw() {
     let r = ripples[i];
 
     noFill();
+
     strokeColor(r.col, r.alpha * 0.15);
     strokeWeight(10);
     ellipse(r.x, r.y, r.radius * 2);
@@ -96,35 +94,37 @@ function draw() {
   }
 }
 
-// FILL COLOUR
+// COLOUR FUNCTIONS
 function fillColor(hex, alpha) {
   let c = color(hex);
   c.setAlpha(alpha);
   fill(c);
 }
 
-// STROKE COLOUR
 function strokeColor(hex, alpha) {
   let c = color(hex);
   c.setAlpha(alpha);
   stroke(c);
 }
 
-// PLAY DROP SOUND
+// SOUND
 function playDropSound() {
-  userStartAudio();
+  if (!soundReady) return;
 
-  // Slightly vary the pitch
   let frequency = random(450, 750);
 
-  dropOsc.freq(frequency);
-
-  // Play short sound
-  dropEnvelope.play(dropOsc);
+  dropSound.freq(frequency);
+  dropSound.amp(0.25, 0.01);
+  dropSound.amp(0, 0.2);
 }
 
 // CREATE DROPLET
 function createDrop(x, y) {
+  // Activate audio after user interaction
+  if (!soundReady) {
+    userStartAudio();
+    soundReady = true;
+  }
 
   let selectedColour = palette[colourIndex];
 
@@ -134,9 +134,6 @@ function createDrop(x, y) {
     speed: 0,
     col: selectedColour
   });
-
-  // Play sound when droplet is created
-  playDropSound();
 
   colourIndex++;
 
@@ -157,12 +154,11 @@ function touchStarted() {
   return false;
 }
 
-// PREVENT MOBILE SCROLLING
 function touchMoved() {
   return false;
 }
 
-// RESIZE CANVAS
+// RESIZE
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
 }
