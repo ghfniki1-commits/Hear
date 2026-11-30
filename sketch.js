@@ -11,19 +11,11 @@ let palette = [
 ];
 
 let colourIndex = 0;
-
-// SOUND
-let dropOsc;
 let audioReady = false;
 
 // SETUP
 function setup() {
   createCanvas(windowWidth, windowHeight);
-
-  dropOsc = new p5.Oscillator("sine");
-  dropOsc.freq(600);
-  dropOsc.amp(0);
-  dropOsc.start();
 }
 
 // DRAW
@@ -49,13 +41,12 @@ function draw() {
     fill(d.col);
     ellipse(d.x, d.y, 18, 28);
 
-    // IMPACT WITH BOTTOM
+    // IMPACT
     if (d.y >= height - 10) {
 
-      // SOUND ONLY WHEN DROPLET LANDS
+      // PLAY SOUND ONLY AT IMPACT
       playDropSound();
 
-      // CREATE VIBRATION CIRCLES
       for (let j = 0; j < 8; j++) {
         ripples.push({
           x: d.x,
@@ -98,35 +89,43 @@ function draw() {
   }
 }
 
-// FILL COLOUR
+// COLOUR FUNCTIONS
 function fillColor(hex, alpha) {
   let c = color(hex);
   c.setAlpha(alpha);
   fill(c);
 }
 
-// STROKE COLOUR
 function strokeColor(hex, alpha) {
   let c = color(hex);
   c.setAlpha(alpha);
   stroke(c);
 }
 
-// PLAY SOUND
+// SOUND AT IMPACT
 function playDropSound() {
   if (!audioReady) return;
 
+  let osc = new p5.Oscillator("sine");
   let frequency = random(450, 750);
 
-  dropOsc.freq(frequency);
-  dropOsc.amp(0.2, 0.01);
-  dropOsc.amp(0, 0.2);
+  osc.freq(frequency);
+  osc.amp(0);
+  osc.start();
+
+  osc.amp(0.2, 0.01);
+  osc.amp(0, 0.25);
+
+  setTimeout(() => {
+    osc.stop();
+    osc.dispose();
+  }, 350);
 }
 
 // CREATE DROPLET
 function createDrop(x, y) {
 
-  // Activate audio silently on first interaction
+  // Unlock audio on first click
   if (!audioReady) {
     userStartAudio();
     audioReady = true;
@@ -160,12 +159,11 @@ function touchStarted() {
   return false;
 }
 
-// PREVENT MOBILE SCROLLING
 function touchMoved() {
   return false;
 }
 
-// RESIZE CANVAS
+// RESIZE
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
 }
