@@ -12,10 +12,22 @@ let palette = [
 
 let colourIndex = 0;
 
+// SOUND
+let dropOsc;
+let audioReady = false;
+
+// SETUP
 function setup() {
   createCanvas(windowWidth, windowHeight);
+
+  // Create sound oscillator
+  dropOsc = new p5.Oscillator("sine");
+  dropOsc.freq(600);
+  dropOsc.amp(0);
+  dropOsc.start();
 }
 
+// DRAW
 function draw() {
   background(0);
 
@@ -40,6 +52,10 @@ function draw() {
 
     // IMPACT
     if (d.y >= height - 10) {
+
+      // PLAY SOUND WHEN DROPLET LANDS
+      playDropSound();
+
       for (let j = 0; j < 8; j++) {
         ripples.push({
           x: d.x,
@@ -82,19 +98,40 @@ function draw() {
   }
 }
 
+// FILL COLOUR
 function fillColor(hex, alpha) {
   let c = color(hex);
   c.setAlpha(alpha);
   fill(c);
 }
 
+// STROKE COLOUR
 function strokeColor(hex, alpha) {
   let c = color(hex);
   c.setAlpha(alpha);
   stroke(c);
 }
 
+// PLAY SOUND
+function playDropSound() {
+  if (!audioReady) return;
+
+  let frequency = random(450, 750);
+
+  dropOsc.freq(frequency);
+  dropOsc.amp(0.2, 0.01);
+  dropOsc.amp(0, 0.2);
+}
+
+// CREATE DROPLET
 function createDrop(x, y) {
+
+  // Activate audio after first interaction
+  if (!audioReady) {
+    userStartAudio();
+    audioReady = true;
+  }
+
   let selectedColour = palette[colourIndex];
 
   drops.push({
@@ -111,20 +148,24 @@ function createDrop(x, y) {
   }
 }
 
+// DESKTOP CLICK
 function mousePressed() {
   createDrop(mouseX, mouseY);
   return false;
 }
 
+// MOBILE TOUCH
 function touchStarted() {
   createDrop(mouseX, mouseY);
   return false;
 }
 
+// PREVENT MOBILE SCROLLING
 function touchMoved() {
   return false;
 }
 
+// RESIZE CANVAS
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
 }
