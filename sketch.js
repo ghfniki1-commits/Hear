@@ -11,17 +11,17 @@ let palette = [
 ];
 
 let colourIndex = 0;
-let dropSound;
-let soundReady = false;
+
+// SOUND
+let dropOsc;
+let soundStarted = false;
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
 
-  // Create the sound
-  dropSound = new p5.Oscillator("sine");
-  dropSound.freq(600);
-  dropSound.amp(0);
-  dropSound.start();
+  dropOsc = new p5.Oscillator("sine");
+  dropOsc.start();
+  dropOsc.amp(0);
 }
 
 function draw() {
@@ -46,10 +46,10 @@ function draw() {
     fill(d.col);
     ellipse(d.x, d.y, 18, 28);
 
-    // IMPACT WITH BOTTOM
+    // IMPACT
     if (d.y >= height - 10) {
 
-      // Play sound when droplet lands
+      // SOUND WHEN DROPLET LANDS
       playDropSound();
 
       for (let j = 0; j < 8; j++) {
@@ -94,13 +94,14 @@ function draw() {
   }
 }
 
-// COLOUR FUNCTIONS
+// FILL COLOUR
 function fillColor(hex, alpha) {
   let c = color(hex);
   c.setAlpha(alpha);
   fill(c);
 }
 
+// STROKE COLOUR
 function strokeColor(hex, alpha) {
   let c = color(hex);
   c.setAlpha(alpha);
@@ -109,21 +110,22 @@ function strokeColor(hex, alpha) {
 
 // SOUND
 function playDropSound() {
-  if (!soundReady) return;
+  if (!soundStarted) return;
 
   let frequency = random(450, 750);
 
-  dropSound.freq(frequency);
-  dropSound.amp(0.25, 0.01);
-  dropSound.amp(0, 0.2);
+  dropOsc.freq(frequency);
+  dropOsc.amp(0.2, 0.01);
+  dropOsc.amp(0, 0.2);
 }
 
 // CREATE DROPLET
 function createDrop(x, y) {
-  // Activate audio after user interaction
-  if (!soundReady) {
+
+  // Activate sound on first interaction
+  if (!soundStarted) {
     userStartAudio();
-    soundReady = true;
+    soundStarted = true;
   }
 
   let selectedColour = palette[colourIndex];
@@ -154,11 +156,12 @@ function touchStarted() {
   return false;
 }
 
+// PREVENT MOBILE SCROLLING
 function touchMoved() {
   return false;
 }
 
-// RESIZE
+// RESIZE CANVAS
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
 }
