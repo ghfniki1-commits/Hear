@@ -41,12 +41,13 @@ function draw() {
     fill(d.col);
     ellipse(d.x, d.y, 18, 28);
 
-    // IMPACT
+    // IMPACT WITH FLOOR
     if (d.y >= height - 10) {
 
-      // PLAY SOUND ONLY AT IMPACT
-      playDropSound();
+      // SECOND SOUND WHEN DROPLET HITS THE FLOOR
+      playImpactSound();
 
+      // CREATE VIBRATION CIRCLES
       for (let j = 0; j < 8; j++) {
         ripples.push({
           x: d.x,
@@ -102,30 +103,43 @@ function strokeColor(hex, alpha) {
   stroke(c);
 }
 
-// SOUND AT IMPACT
-function playDropSound() {
+// SOUND 1: WHEN DROPLET IS CREATED
+function playCreationSound() {
   if (!audioReady) return;
 
   let osc = new p5.Oscillator("sine");
-  let frequency = random(450, 750);
-
-  osc.freq(frequency);
+  osc.freq(random(650, 900));
   osc.amp(0);
   osc.start();
-
-  osc.amp(0.2, 0.01);
-  osc.amp(0, 0.25);
+  osc.amp(0.15, 0.01);
+  osc.amp(0, 0.18);
 
   setTimeout(() => {
     osc.stop();
     osc.dispose();
-  }, 350);
+  }, 300);
+}
+
+// SOUND 2: WHEN DROPLET HITS THE FLOOR
+function playImpactSound() {
+  if (!audioReady) return;
+
+  let osc = new p5.Oscillator("sine");
+  osc.freq(random(180, 300));
+  osc.amp(0);
+  osc.start();
+  osc.amp(0.25, 0.01);
+  osc.amp(0, 0.35);
+
+  setTimeout(() => {
+    osc.stop();
+    osc.dispose();
+  }, 450);
 }
 
 // CREATE DROPLET
 function createDrop(x, y) {
 
-  // Unlock audio on first click
   if (!audioReady) {
     userStartAudio();
     audioReady = true;
@@ -139,6 +153,9 @@ function createDrop(x, y) {
     speed: 0,
     col: selectedColour
   });
+
+  // FIRST SOUND
+  playCreationSound();
 
   colourIndex++;
 
@@ -159,6 +176,7 @@ function touchStarted() {
   return false;
 }
 
+// PREVENT MOBILE SCROLLING
 function touchMoved() {
   return false;
 }
